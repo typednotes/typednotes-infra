@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       deployment:
-        description: Deployment architecture to destroy
+        description: Deployment architecture to destroy (current requires repository variable TYPEDNOTES_DEPLOYMENT)
         required: true
         type: choice
         default: current
@@ -127,7 +127,8 @@ jobs:
 
       # What is about to be deleted, printed before anything is: `plan
       # --destroy` shows the teardown without doing it, and lists what
-      # `--keep-data` leaves standing as `KEEP` lines.
+      # `--keep-data` leaves standing as `KEEP` lines. Stop on an empty
+      # teardown instead of reporting success without doing anything.
       - name: Preview the teardown
         env:
           SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
@@ -141,9 +142,13 @@ jobs:
             echo "### About to destroy ($TYPEDNOTES_DEPLOYMENT)"
             echo '```'
             # shellcheck disable=SC2086 # empty, or one flag
-            lake exe typednotes-infra plan --destroy $KEEP_DATA
+            NO_COLOR=1 lake exe typednotes-infra plan --destroy $KEEP_DATA | tee "$RUNNER_TEMP/destroy-preview"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! grep -Eq '^would (DELETE|RELEASE|FORGET) ' "$RUNNER_TEMP/destroy-preview"; then
+            echo "::error::No teardown actions for deployment '$TYPEDNOTES_DEPLOYMENT'. Check the selected topology, Scaleway project, ownership markers and any KEEP lines."
+            exit 1
+          fi
 
       # The mutating step. `destroy` needs no `--force`: the brake in
       # `Engine.lean` only fires when the target still declares something,
@@ -158,9 +163,8 @@ jobs:
 
       # A clean teardown leaves nothing left to tear down, so this should
       # print "nothing to do" — after one `KEEP` line per database, history
-      # and bucket, unless the box was ticked. If it does not, the log says what is still
-      # standing instead of leaving it to be discovered later.
-      - name: Verify nothing is left
+      # and bucket, unless the box was ticked. Fail if work remains in scope.
+      - name: Verify no teardown actions remain
         env:
           SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
           SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
@@ -173,6 +177,10 @@ jobs:
             echo "### State after destroy ($TYPEDNOTES_DEPLOYMENT)"
             echo '```'
             # shellcheck disable=SC2086 # empty, or one flag
-            lake exe typednotes-infra plan --destroy $KEEP_DATA
+            NO_COLOR=1 lake exe typednotes-infra plan --destroy $KEEP_DATA | tee "$RUNNER_TEMP/destroy-after"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! grep -Fxq 'nothing to do' "$RUNNER_TEMP/destroy-after"; then
+            echo "::error::Teardown did not converge for deployment '$TYPEDNOTES_DEPLOYMENT'. See the post-destroy plan."
+            exit 1
+          fi

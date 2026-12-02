@@ -2,7 +2,8 @@
 
 Lite is the local CLI default and the initial CI topology. Apply / Plan /
 Destroy default to `current`, resolved from repository variable
-`TYPEDNOTES_DEPLOYMENT` (initially `lite` when unset). Push-triggered plans use
+`TYPEDNOTES_DEPLOYMENT`. When unset, Apply and Plan fall back to Lite, but
+Destroy needs an explicit topology selection. Push-triggered plans use
 that same persisted selection. `full-from-lite` expands Lite in place; `full`
 is the independent original distributed fleet.
 
@@ -264,8 +265,9 @@ is external to Infra. The README's domain procedure also applies to Lite, and
 deployment stays accessible at its own container endpoint, but configured OAuth
 redirects still use `PUBLIC_URL`.
 
-Destroy defaults to the persisted `current` topology and keeps data with `--keep-data`, just
-as full mode does. Select the intended mode in the workflow before teardown.
+Destroy keeps data with `--keep-data`, just as full mode does. Select the intended
+mode in the workflow before teardown. An empty preview stops the workflow before
+the mutating step; see [CI teardown](../README.md#ci) for how to interpret it.
 
 ## Verification
 

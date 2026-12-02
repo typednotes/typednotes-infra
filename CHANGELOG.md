@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Destroy no longer defaults silently to Lite when the repository topology is unset.
+  It rejects empty teardown previews and fails verification if actions remain.
+
 ## [0.10.6] — 2026-11-27
 
 ### Changed

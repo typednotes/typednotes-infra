@@ -22,7 +22,8 @@ storage/bundle construction, and persists the workflow topology with downgrade
 protection. See [the release notes](docs/release-0.10.1.md).
 
 The local CLI defaults to **`lite`**. CI **Apply**, **Plan** and **Destroy** default
-to **`current`**, using repository variable `TYPEDNOTES_DEPLOYMENT` (Lite when unset).
+to **`current`**, using repository variable `TYPEDNOTES_DEPLOYMENT`. If it is unset,
+Apply and Plan use Lite; Destroy requires you to select the deployed topology explicitly.
 Push-triggered plans use that same persisted topology and, for promoted full,
 the `TYPEDNOTES_LITE_IMAGE` repository pin.
 Lite deploys the published combined image (built and published from the
@@ -575,9 +576,12 @@ than `typednotes`, so it cannot be triggered by muscle memory from running `appl
 keeps the data** (`destroy --keep-data`): both databases, their migration histories and the buckets
 stay, still marked as this fleet's, and the next `apply.yml` rebuilds everything else around them.
 Deleting them too takes the `destroy_databases` box *and* the phrase `destroy typednotes and its
-data`. It prints what is about to be deleted (`plan --destroy`, with a `KEEP` line for each kept
-resource), destroys, then prints the teardown plan again (a clean teardown leaves `nothing to
-do`). It shares `apply.yml`'s concurrency group, so the two can never
+data`. It prints the teardown plan (`plan --destroy`, with a `KEEP` line for each kept
+resource) and stops before deleting anything if the plan has no actions. This can mean
+the fleet is already torn down, or that the selected topology, project or ownership
+doesn't match the resources you expected. For the independent original fleet, select
+`full`, not `lite`. After applying the teardown, the workflow fails unless the new
+plan reports `nothing to do` for that same scope. It shares `apply.yml`'s concurrency group, so the two can never
 race the same resources, and does not need `SECRETS_MASTER_KEY` since destroying never creates
 a secret. Deleting the minted API key needs no credential of its own: deleting the secret deletes
 the key.

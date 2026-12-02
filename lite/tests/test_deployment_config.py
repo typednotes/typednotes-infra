@@ -22,6 +22,14 @@ class DeploymentConfigurationTests(unittest.TestCase):
             self.assertEqual(config.resolve(configured="full-from-lite", configured_image=DIGEST, operation=operation),
                              ("full-from-lite", config.DEFAULT_IMAGE if operation == "destroy" else DIGEST))
 
+    def test_destroy_current_never_falls_back_to_lite(self):
+        with self.assertRaisesRegex(ValueError, "requires repository variable TYPEDNOTES_DEPLOYMENT"):
+            config.resolve(operation="destroy")
+        for mode in ("lite", "full"):
+            self.assertEqual(config.resolve(requested=mode, operation="destroy"), (mode, config.DEFAULT_IMAGE))
+            self.assertEqual(config.resolve(configured=mode, operation="destroy"), (mode, config.DEFAULT_IMAGE))
+        self.assertEqual(config.resolve(operation="apply"), ("lite", config.DEFAULT_IMAGE))
+
     def test_promotion_and_bundle_upgrade_must_first_be_persisted(self):
         with self.assertRaisesRegex(ValueError, "before promotion"):
             config.resolve(requested="full-from-lite", image=DIGEST)

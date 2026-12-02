@@ -11,6 +11,9 @@ IMAGE = re.compile(r"ghcr\.io/typednotes/typednotes-lite(?::[-\w.]+|@sha256:[0-9
 def resolve(requested="current", configured="", image="", configured_image="", operation="plan"):
     if operation not in ("plan", "apply", "destroy"):
         raise ValueError("Invalid deployment operation")
+    if operation == "destroy" and requested == "current" and not configured:
+        raise ValueError("Destroy with deployment=current requires repository variable TYPEDNOTES_DEPLOYMENT; "
+                         "select the deployed topology explicitly (lite or full), or set the variable")
     current = configured or "lite"
     if current not in MODES:
         raise ValueError("Repository variable TYPEDNOTES_DEPLOYMENT must be lite, full-from-lite or full")
