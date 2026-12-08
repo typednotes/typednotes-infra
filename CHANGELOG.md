@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pin Linen to its [5.4.0 release commit](https://github.com/typednotes/linen/tree/v5.4.0).
+
 ### Fixed
 
 - Destroy no longer defaults silently to Lite when the repository topology is unset.
