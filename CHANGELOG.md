@@ -2,18 +2,16 @@
 
 ## [Unreleased]
 
+## [0.10.6] — 2026-12-08
+
+### Changed
+
 - Pin Linen to its [5.4.0 release commit](https://github.com/typednotes/linen/tree/v5.4.0).
 
 ### Fixed
 
 - Destroy no longer defaults silently to Lite when the repository topology is unset.
   It rejects empty teardown previews and fails verification if actions remain.
-
-## [0.10.6] — 2026-11-27
-
-### Changed
-
-- Build with [Linen 5.0.0](https://github.com/typednotes/linen/releases/tag/v5.0.0).
 
 ## [0.10.5] — 2026-11-27
 
