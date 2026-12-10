@@ -2,15 +2,11 @@
 
 ## [Unreleased]
 
-### Changed
-
-- Build with [Linen 6.0.0](https://github.com/typednotes/linen/tree/v6.0.0).
-
-## [0.10.6] — 2026-12-08
+## [0.10.6] — 2026-12-10
 
 ### Changed
 
-- Pin Linen to its [5.4.0 release commit](https://github.com/typednotes/linen/tree/v5.4.0).
+- Pin Linen to its [6.0.0 release commit](https://github.com/typednotes/linen/tree/v6.0.0).
 
 ### Fixed
 
