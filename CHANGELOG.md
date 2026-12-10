@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Build with [Linen 6.0.0](https://github.com/typednotes/linen/tree/v6.0.0).
+
 ## [0.10.6] — 2026-12-08
 
 ### Changed
