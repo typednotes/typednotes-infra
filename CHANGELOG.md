@@ -2,11 +2,11 @@
 
 ## [Unreleased]
 
-## [0.10.6] — 2026-12-10
+## [0.10.6] — 2026-12-14
 
 ### Changed
 
-- Pin Linen to its [6.0.0 release commit](https://github.com/typednotes/linen/tree/v6.0.0).
+- Pin Linen to its [6.1.0 release commit](https://github.com/typednotes/linen/tree/v6.1.0).
 
 ### Fixed
 
