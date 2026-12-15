@@ -1,0 +1,18 @@
+# Project tasks. Use single-line literal strings. Inline comments appear in help.
+[build]
+default = 'strict'
+strict = 'lake build --wfail' # Compile the deployment declarations without applying them.
+
+[test]
+default = 'topology'
+topology = 'lake env lean --run scripts/check-topology.lean' # Check topology invariants offline.
+images = 'python3 -m unittest discover -s images/tests -v' # Test the image helpers.
+lite = 'LOCAL_POSTGRES_BIN="$(pg_config --bindir)" python3 -m unittest discover -s lite/tests -v' # Run the Lite tests with local PostgreSQL binaries.
+local = 'LOCAL_POSTGRES_BIN="$(pg_config --bindir)" python3 -m unittest discover -s local/tests -v' # Run the local deployment tests.
+
+[examples]
+default = 'lite'
+lite = 'TYPEDNOTES_DEPLOYMENT=lite lake exe typednotes-infra check' # Offline Lite deployment check.
+full = 'TYPEDNOTES_DEPLOYMENT=full lake exe typednotes-infra check' # Offline full deployment check.
+full-from-lite = 'TYPEDNOTES_DEPLOYMENT=full-from-lite lake exe typednotes-infra check' # Offline migration topology check.
+lite-storage = 'TYPEDNOTES_DEPLOYMENT=lite-storage lake exe typednotes-infra check' # Offline storage topology check.

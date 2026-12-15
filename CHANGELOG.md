@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Root `run.sh` menu for offline build, test and topology checks.
+
 ## [0.10.6] — 2026-12-14
 
 ### Changed
