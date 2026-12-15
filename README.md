@@ -211,6 +211,9 @@ and a local Postgres before this was committed.
 
 ## Building and running
 
+Use `./run.sh` for offline build, test and deployment-check tasks, or
+`./run.sh --help` for commands and defaults from [`run.toml`](run.toml).
+
 ```
 lake build                       # compile only; no network, no credentials
 lake exe typednotes-infra check  # offline checks (also: bare `lake exe typednotes-infra`)
